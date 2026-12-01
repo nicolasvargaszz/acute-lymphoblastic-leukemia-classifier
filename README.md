@@ -1,61 +1,40 @@
+# Acute Lymphoblastic Leukemia Classifier
 
-🫶🏻 Notion of the repo:
-https://blossom-rayon-fd7.notion.site/Tesis-leucemia-8c9f204848e64724a6d60bef59e76a95?pvs=74 (is in spanish)
-# 🩸 Acute Lymphoblastic Leukemia Classifier
-Welcome to the Leukemia Classifier project! This initiative employs machine learning, computer vision, and various tools to classify Acute Lymphoblastic Leukemia (ALL) images into distinct categories.
+Flask web app that screens blood-smear cell images in two stages: first whether a cell looks leukemic (ALL) or healthy (HEM), then which ALL subtype it resembles (Benign, Early, Pre or Pro). I built it in my last year of high school (2023-2024) as a first end-to-end computer-vision project, from training to a working web interface.
 
-# 🔬 Project Overview
-This project utilizes Flask, TensorFlow, and scikit-image to offer a user-friendly interface for leukemia image classification. It integrates two machine learning models:
+![Upload and prediction](docs/images/upload-all.jpeg)
 
-One for distinguishing between 'hem' and 'all' leukemia types.
-Another for classifying the leukemia stages: 'Benign', 'Early', 'Pre', and 'Pro'.
-# 🌟 Features
-Image Classification: Upload leukemia images and classify them into specific types and stages.
-Model Integration: Combines machine learning models to provide accurate classification results.
-User Authentication: Secure login for authorized access to diagnostic features.
-# 🚀 Setup Instructions
-To set up and run this project locally, follow these steps:
+## How it works
 
-Clone the repository:
+1. **ALL vs. HEM.** Each image is resized to 100x100, flattened and classified by a scikit-learn SVM (`model_svm.py`).
+2. **Subtype.** A Keras CNN on 224x224 inputs with VGG19 preprocessing predicts Benign, Early, Pre or Pro. The training code (transfer learning with VGG19, ResNet50 and ResNet101 feature extractors) is in `model.py`, `model2.py` and `modelo2_kaggle_2ds.py`.
+3. **Records.** Each classification is stored with a patient name and the image path in SQLite through Flask-SQLAlchemy, with Alembic migrations.
 
-git clone https://github.com/nicolasvargaszz/acute-lymphoblastic-leukemia-classifier.git cd leukemia-classifier
+Model write-ups (Spanish) are in [`documentation/`](documentation/) and the project notes in [Notion](https://blossom-rayon-fd7.notion.site/Tesis-leucemia-8c9f204848e64724a6d60bef59e76a95?pvs=74).
 
-## Install dependencies:
+## Limits
 
+The subtype model still confuses neighboring stages on held-out images, and no per-class metrics are stored in the repository yet. This is a learning project, not a diagnostic tool.
+
+## Run it
+
+```bash
+git clone https://github.com/nicolasvargaszz/acute-lymphoblastic-leukemia-classifier.git
+cd acute-lymphoblastic-leukemia-classifier
 pip install -r requirements.txt
+unrar x img_model.rar          # extracts img_model.pkl, the ALL vs. HEM model (tar -xf works on macOS)
+export DEMO_PASSWORD=choose-one # the login screen is a demo, not access control
+python app.py                   # http://localhost:5000
+```
 
-Run the Flask app:
+The subtype model `modelokaggle1.h5` is not included in the repository. Train it with the scripts above and save it with that name before starting the app.
 
-python app.py
+## What I would do next
 
-Access the app via http://localhost:5000 in your web browser.
+- Ship both trained models with the repo (or download them on first run) so a clean clone works.
+- Replace the flattened-pixel SVM with the CNN features already used for subtypes.
+- Add real sessions so the diagnosis pages require login, and report precision and recall per class.
 
-# 🛠️ Usage
-Home/Landing Page: Access the landing page showcasing project details and functionalities.
-Login: Authenticate as a doctor by entering valid credentials.
-Upload & Classify: Upload leukemia images for classification into specific types or stages.
-Results & Database: View classification results and stored data in the app's database.
-# 🧩 Technologies Used
-Flask: Web framework for developing the application.
-TensorFlow: Framework for building and deploying machine learning models.
-scikit-image: Library for image processing and computer vision tasks.
-SQLite: Database for storing classification results and other data.
-NOTE:
+## Tech
 
-**ALL: Acute Lymphoblastic Leukemia (Spanish: Leucemia linfoblastica aguda)**
-**HEM: Cells without leukemia**
-# 📸 Example Results
-Here are some examples of the classification results:
-![Ejemplo de los resultados:](https://github.com/nicolasvargaszz/acute-lymphoblastic-leukemia-classifier/blob/main/WhatsApp%20Image%202024-07-08%20at%2023.38.07.jpeg)
-
-![Ejemplo de los resultados:](https://github.com/nicolasvargaszz/acute-lymphoblastic-leukemia-classifier/blob/main/WhatsApp%20Image%202024-07-08%20at%2023.27.51.jpeg)
-
-![Ejemplo de los resultados:](https://github.com/nicolasvargaszz/acute-lymphoblastic-leukemia-classifier/blob/main/WhatsApp%20Image%202024-07-08%20at%2023.27.51%20(1).jpeg)
-
-
-
-
-# 📞 Contact
-For any questions or further information, feel free to reach out:
-
-Twitter: @nicoelingeniero
+Python, Flask, TensorFlow/Keras, scikit-learn, scikit-image, SQLite, Flask-SQLAlchemy, Alembic.
