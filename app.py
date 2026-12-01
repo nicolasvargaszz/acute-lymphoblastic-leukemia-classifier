@@ -1,6 +1,7 @@
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask import Flask, render_template, request, redirect, url_for
+import hmac
 import os
 import tensorflow as tf
 from tensorflow.keras.preprocessing import image
@@ -73,7 +74,11 @@ def login():
     if request.method == 'POST':
         username = request.form['username']
         password = request.form['password']
-        if username == 'Doctor' and password == '2104': #si la contra esta god
+        expected_user = os.environ.get('DEMO_USERNAME', 'doctor')
+        expected_password = os.environ.get('DEMO_PASSWORD')
+        if (expected_password
+                and hmac.compare_digest(username, expected_user)
+                and hmac.compare_digest(password, expected_password)):
             return redirect(url_for('upload_diagnostico'))
         else: # si esta mal
             return "Invalid credentials. Please try again."
